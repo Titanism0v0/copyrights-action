@@ -40,6 +40,20 @@ describe('copyrights', () => {
     });
   });
 
+  it('accepts a CRLF license and reports OK for LF sources', (done) => {
+    fs.mkdtemp(path.join(os.tmpdir(), 'copyrights-'), (err, folder) => {
+      if (err) {
+        throw err;
+      }
+      fs.writeFileSync(path.resolve(folder, 'LICENSE.txt'), 'Copyright (c) 2026 Example\r\n');
+      fs.writeFileSync(path.resolve(folder, 'hello.js'), '// Copyright (c) 2026 Example\n');
+      const stdout = runSync({'GITHUB_WORKSPACE': folder});
+      assert(stdout.includes('OK: hello.js'), stdout);
+      assert(stdout.includes('Errors not found'), stdout);
+      done();
+    });
+  });
+
   it('ignores directories', (done) => {
     fs.mkdtemp(path.join(os.tmpdir(), 'copyrights-'), (err, folder) => {
       if (err) {
